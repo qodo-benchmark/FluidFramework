@@ -247,6 +247,7 @@ stages:
         - template: /tools/pipelines/templates/include-install-pnpm.yml@self
           parameters:
             buildDirectory: $(FluidFrameworkDirectory)
+            cacheKeyName: pnpm-store-real-service
             # The compat-workspaces lockfile is committed to the FluidFramework repo and changes
             # whenever legacy package versions are added or removed. Including it in the pnpm store
             # cache key ensures a cache miss whenever the set of compat packages changes.
@@ -493,6 +494,16 @@ stages:
               action: 'Run a Docker Compose command'
               dockerComposeCommand: 'down'
               projectName: 'routerlicious'
+
+        # Keep the immutable cache entry from accumulating packages restored from older partial cache hits.
+        - task: Bash@3
+          displayName: Prune pnpm store
+          inputs:
+            targetType: 'inline'
+            workingDirectory: $(Pipeline.Workspace)/$(FluidFrameworkDirectory)
+            script: |
+              set -eu -o pipefail
+              pnpm store prune
 
         - template: /tools/pipelines/templates/include-upload-npm-logs.yml@self
 

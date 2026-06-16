@@ -20,6 +20,11 @@ parameters:
   type: string
   default: $(Pipeline.Workspace)/.pnpm-store
 
+# Literal first segment for the pnpm store cache key. Override this to isolate jobs from existing cache entries.
+- name: cacheKeyName
+  type: string
+  default: pnpm-store
+
 # Where to place the user-level .npmrc file. Pnpm will be configured to reference this file for the duration of the job.
 # Rather than rely on the default $HOME/.npmrc, we specify a known-reasonable location here.
 # Users of the template probably don't need to change this.
@@ -55,12 +60,12 @@ steps:
       # Caches are already scoped to individual pipelines, so no need to include the release group name or tag
       # in the cache key
       ${{ if ne(parameters.additionalCacheKey, '') }}:
-        key: '"pnpm-store" | "$(Agent.OS)" | $(Pipeline.Workspace)/${{ parameters.buildDirectory }}/pnpm-lock.yaml | ${{ parameters.additionalCacheKey }}'
+        key: '"${{ parameters.cacheKeyName }}" | "$(Agent.OS)" | $(Pipeline.Workspace)/${{ parameters.buildDirectory }}/pnpm-lock.yaml | ${{ parameters.additionalCacheKey }}'
       ${{ else }}:
-        key: '"pnpm-store" | "$(Agent.OS)" | $(Pipeline.Workspace)/${{ parameters.buildDirectory }}/pnpm-lock.yaml'
+        key: '"${{ parameters.cacheKeyName }}" | "$(Agent.OS)" | $(Pipeline.Workspace)/${{ parameters.buildDirectory }}/pnpm-lock.yaml'
       path: ${{ parameters.pnpmStorePath }}
       restoreKeys: |
-        "pnpm-store" | "$(Agent.OS)"
+        "${{ parameters.cacheKeyName }}" | "$(Agent.OS)"
 
 # Seed the userconfig .npmrc with the primary registry. This propagates to subsequent tasks so
 # that npmAuthenticate (below) and any later pnpm/npm invocation in the job reuse the same file.
