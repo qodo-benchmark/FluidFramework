@@ -188,7 +188,8 @@
 			"minimatch@>=10 <11": "^10.2.4",
 			"serialize-javascript@>=6 <7": "^7.0.4",
 			"picomatch@>=2 <3": "^2.3.2",
-			"picomatch@>=4 <5": "^4.0.4"
+			"picomatch@>=4 <5": "^4.0.4",
+			"shell-quote": "^1.8.4"
 		},
 		"patchedDependencies": {
 			"@microsoft/api-extractor@7.58.1": "../../../patches/@microsoft__api-extractor@7.58.1.patch"
